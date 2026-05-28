@@ -1,0 +1,112 @@
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+*.so
+
+# Entornos virtuales
+venv/
+.venv/
+env/
+ENV/
+
+# Cachés de herramientas
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# =========================
+# Kivy
+# =========================
+.kivy/
+*.kv~
+
+
+# =========================
+# Buildozer / Android
+# =========================
+.buildozer/
+bin/
+.android/
+*.apk
+*.aab
+*.aar
+*.dex
+*.class
+
+# Archivos pesados generados por compilación
+*.log
+*.tmp
+*.bak
+
+# Keystores / firmas Android - NO subir
+*.keystore
+*.jks
+*.pem
+*.key
+
+
+# =========================
+# Archivos del sistema
+# =========================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Windows / VSCode
+.vscode/
+.idea/
+
+# =========================
+# Jupyter / notebooks checkpoints
+# =========================
+.ipynb_checkpoints/
+
+
+# =========================
+# Resultados generados
+# =========================
+docs/experiment_results.txt
+docs/experiment_results.csv
+
+# Capturas temporales
+screenshots/
+captures/
+*.png~
+*.jpg~
+*.jpeg~
+
+
+# =========================
+# Datasets grandes
+# =========================
+datasets/*
+!datasets/cuentos_demo.csv
+!datasets/README.md
+!datasets/.gitkeep
+
+
+# =========================
+# Archivos comprimidos
+# =========================
+*.zip
+*.rar
+*.7z
+*.tar
+*.gz
+
+
+# =========================
+# Mantener archivos importantes
+# =========================
+!.gitignore
+!README.md
+!requirements.txt
+!buildozer.spec
+!main.py
+!run_experiments.py
