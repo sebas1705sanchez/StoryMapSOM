@@ -57,12 +57,12 @@ class TrainingScreen(Screen):
         )
         root.add_widget(self.status_label)
 
-        btn_train = StyledButton(text="▶  Iniciar Entrenamiento")
+        btn_train = StyledButton(text="Iniciar Entrenamiento")
         btn_train.bind(on_press=self._start_training)
         self.btn_train = btn_train
         root.add_widget(btn_train)
 
-        btn_back = StyledButton(text="← Volver al Inicio", size_hint_y=None)
+        btn_back = StyledButton(text="Volver al Inicio", size_hint_y=None)
         btn_back.bind(on_press=lambda _: setattr(self.manager, "current", "home"))
         root.add_widget(btn_back)
 
@@ -141,7 +141,7 @@ class TrainingScreen(Screen):
 
         self.btn_train.disabled = False
         self.progress.value = 100
-        self.status_label.text = "✓ Entrenamiento completado"
+        self.status_label.text = "OK: Entrenamiento completado"
         self.info_label.text = (
             f"Tiempo: {result.training_time:.2f}s\n"
             f"Error cuantización: {result.quantization_error:.4f}\n"
@@ -153,4 +153,4 @@ class TrainingScreen(Screen):
         state = AppState()
         state.is_training = False
         self.btn_train.disabled = False
-        self.status_label.text = f"✗ Error: {error_msg}"
+        self.status_label.text = f"ERROR: {error_msg}"

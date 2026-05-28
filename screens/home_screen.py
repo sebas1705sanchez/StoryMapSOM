@@ -48,12 +48,12 @@ class HomeScreen(Screen):
         menu.bind(minimum_height=menu.setter("height"))
 
         buttons = [
-            ("📄  Cargar Documentos", "documents"),
-            ("🧠  Entrenar SOM", "training"),
-            ("🗺️  Ver Mapa SOM", "visualization"),
-            ("🔍  Explorar Documentos", "explore"),
-            ("📊  Métricas y Resultados", "metrics"),
-            ("⚙️  Configuración SOM", "settings"),
+            ("Cargar Documentos", "documents"),
+            ("Entrenar SOM", "training"),
+            ("Ver Mapa SOM", "visualization"),
+            ("Explorar Documentos", "explore"),
+            ("Metricas y Resultados", "metrics"),
+            ("Configuracion SOM", "settings"),
         ]
 
         for text, screen_name in buttons:

@@ -95,7 +95,7 @@ class DocumentsScreen(Screen):
         self.doc_list = DocumentList(size_hint=(1, 1))
         root.add_widget(self.doc_list)
 
-        btn_back = StyledButton(text="← Volver al Inicio", size_hint_y=None)
+        btn_back = StyledButton(text="Volver al Inicio", size_hint_y=None)
         btn_back.bind(on_press=lambda _: setattr(self.manager, "current", "home"))
         root.add_widget(btn_back)
 
@@ -124,7 +124,7 @@ class DocumentsScreen(Screen):
             state.trainer = None
             state.is_training = False
 
-            self.msg_label.text = f"✓ {len(docs)} cuentos demo cargados"
+            self.msg_label.text = f"OK: {len(docs)} cuentos demo cargados"
         else:
             txt_docs = load_txt_directory(dataset_dir)
 
@@ -140,7 +140,7 @@ class DocumentsScreen(Screen):
 
                 self.msg_label.text = f"✓ {len(txt_docs)} archivos TXT cargados"
             else:
-                self.msg_label.text = "✗ No se encontró dataset demo"
+                self.msg_label.text = "ERROR: No se encontro dataset demo"
 
         self._refresh_list()
 

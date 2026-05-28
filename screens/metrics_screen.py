@@ -41,7 +41,7 @@ class MetricsScreen(Screen):
         scroll.add_widget(self.metrics_card)
         root.add_widget(scroll)
 
-        btn_back = StyledButton(text="← Volver al Inicio", size_hint_y=None)
+        btn_back = StyledButton(text="Volver al Inicio", size_hint_y=None)
         btn_back.bind(on_press=lambda _: setattr(self.manager, "current", "home"))
         root.add_widget(btn_back)
 
@@ -59,7 +59,7 @@ class MetricsScreen(Screen):
         r = state.som_result
         m = r.metrics
 
-        cluster_summary = "═══ TEMAS DETECTADOS POR CLUSTER ═══\n"
+        cluster_summary = "=== TEMAS DETECTADOS POR CLUSTER ===\n"
 
         for cluster_id, keywords in sorted(r.cluster_keywords.items()):
             docs_in_cluster = state.get_cluster_documents(cluster_id)
@@ -73,18 +73,18 @@ class MetricsScreen(Screen):
         cluster_summary += "\n"
 
         text = (
-            "═══ PARÁMETROS SOM ═══\n"
+            "=== PARAMETROS SOM ===\n"
             f"Grid: {r.som_grid[0]} × {r.som_grid[1]}\n"
             f"Learning rate: {r.learning_rate}\n"
             f"Sigma: {r.sigma}\n"
             f"Iteraciones: {r.iterations}\n"
             f"Tiempo entrenamiento: {r.training_time:.2f} s\n\n"
-            "═══ ERRORES SOM ═══\n"
+            "=== ERRORES SOM ===\n"
             f"Error cuantización (QE): {r.quantization_error:.4f}\n"
             f"  → Distancia promedio doc→BMU (menor = mejor)\n"
             f"Error topográfico (TE): {r.topographic_error:.4f}\n"
             f"  → Preservación de topología (menor = mejor)\n\n"
-            "═══ MÉTRICAS CLUSTERING ═══\n"
+            "=== METRICAS CLUSTERING ===\n"
             f"Silhouette Score: {m.get('silhouette', 0):.4f}\n"
             f"  → [-1, 1] mayor es mejor\n"
             f"Davies-Bouldin Index: {m.get('davies_bouldin', 0):.4f}\n"
@@ -93,7 +93,7 @@ class MetricsScreen(Screen):
             f"  → Mayor es mejor\n"
             f"N° Clusters: {r.n_clusters}\n\n"
             + cluster_summary +
-            "═══ DOCUMENTOS ═══\n"
+            "=== DOCUMENTOS ===\n"
         )
 
         for doc in state.documents:

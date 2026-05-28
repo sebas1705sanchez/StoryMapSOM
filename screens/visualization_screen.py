@@ -46,11 +46,11 @@ class VisualizationScreen(Screen):
         scroll.add_widget(self.img_container)
         root.add_widget(scroll)
 
-        btn_refresh = StyledButton(text="🔄  Actualizar Gráficos", size_hint_y=None)
+        btn_refresh = StyledButton(text="Actualizar Graficos", size_hint_y=None)
         btn_refresh.bind(on_press=self._render_all)
         root.add_widget(btn_refresh)
 
-        btn_back = StyledButton(text="← Volver al Inicio", size_hint_y=None)
+        btn_back = StyledButton(text="Volver al Inicio", size_hint_y=None)
         btn_back.bind(on_press=lambda _: setattr(self.manager, "current", "home"))
         root.add_widget(btn_back)
 
@@ -95,7 +95,7 @@ class VisualizationScreen(Screen):
             img = self._bytes_to_image(png_bytes)
             self.img_container.add_widget(img)
 
-        self.msg_label.text = f"✓ {len(images_data)} visualizaciones generadas"
+        self.msg_label.text = f"OK: {len(images_data)} visualizaciones generadas"
 
     def _bytes_to_image(self, png_bytes: bytes) -> Image:
         core_img = CoreImage(BytesIO(png_bytes), ext="png")

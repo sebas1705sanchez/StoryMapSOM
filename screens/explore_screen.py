@@ -81,6 +81,78 @@ class ExploreScreen(Screen):
         # Si aún no se ha entrenado el SOM, mostrar solo información básica
         if not state.som_result:
             self.detail_label.text = "\n".join([
+                f"Documento: {doc.title}",
+                f"Palabras: {doc.word_count}",
+                "",
+                "Este documento ya está cargado, pero todavía no tiene cluster ni BMU.",
+                "Primero vaya a 'Entrenar SOM' para generar el mapa autoorganizado.",
+                "",
+                "-- Vista previa --",
+                doc.content[:500] + ("..." if len(doc.content) > 500 else ""),
+            ])
+            self.detail_label.color = COLOR_TEXT
+            return
+
+        cluster_keywords = []
+        if state.som_result:
+            cluster_keywords = state.som_result.cluster_keywords.get(doc.cluster_id, [])
+
+        topic_text = ", ".join(cluster_keywords) if cluster_keywords else "Sin palabras clave disponibles"
+
+        lines = [
+            f"Documento: {doc.title}",
+            f"Palabras: {doc.word_count}",
+            f"Cluster: {doc.cluster_id}",
+            f"BMU: {doc.bmu_position}",
+            f"Tema sugerido: {topic_text}",
+            "",
+            "-- Contenido --",
+            doc.content[:500] + ("..." if len(doc.content) > 500 else ""),
+        ]
+
+        if state.trainer and state.vectors is not None:
+            similar = state.trainer.find_similar_documents(idx, state.vectors, top_k=3)
+            lines.append("")
+            lines.append("-- Documentos similares --")
+
+            if similar:
+                for sim_idx, score in similar:
+                    sim_doc = state.documents[sim_idx]
+                    lines.append(f"- {sim_doc.title} (similitud: {score:.3f})")
+            else:
+                lines.append("No se encontraron documentos similares.")
+
+        cluster_docs = state.get_cluster_documents(doc.cluster_id)
+
+        lines.append("")
+        lines.append(f"-- Grupo tematico: Cluster {doc.cluster_id} --")
+
+        if cluster_keywords:
+            lines.append("Palabras clave: " + ", ".join(cluster_keywords))
+            lines.append("")
+
+        has_cluster_docs = False
+        for cd in cluster_docs:
+            if cd.id != doc.id:
+                lines.append(f"- {cd.title}")
+                has_cluster_docs = True
+
+        if not has_cluster_docs:
+            lines.append("Este documento quedo solo en su grupo.")
+
+        self.detail_label.text = "\n".join(lines)
+        self.detail_label.color = COLOR_TEXT
+        state = AppState()
+
+        if not state.documents or text == "Sin documentos":
+            return
+
+        idx = next((i for i, d in enumerate(state.documents) if d.title == text), 0)
+        doc = state.documents[idx]
+
+        # Si aún no se ha entrenado el SOM, mostrar solo información básica
+        if not state.som_result:
+            self.detail_label.text = "\n".join([
                 f"📖 {doc.title}",
                 f"Palabras: {doc.word_count}",
                 "",

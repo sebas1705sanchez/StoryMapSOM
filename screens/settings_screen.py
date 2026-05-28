@@ -67,7 +67,7 @@ class SettingsScreen(Screen):
             row.add_widget(inp)
             root.add_widget(row)
 
-        btn_save = StyledButton(text="💾  Guardar Configuración", size_hint_y=None)
+        btn_save = StyledButton(text="Guardar Configuracion", size_hint_y=None)
         btn_save.bind(on_press=self._save)
         root.add_widget(btn_save)
 
@@ -77,7 +77,7 @@ class SettingsScreen(Screen):
         )
         root.add_widget(self.status)
 
-        btn_back = StyledButton(text="← Volver al Inicio", size_hint_y=None)
+        btn_back = StyledButton(text="Volver al Inicio", size_hint_y=None)
         btn_back.bind(on_press=lambda _: setattr(self.manager, "current", "home"))
         root.add_widget(btn_back)
 
@@ -103,8 +103,8 @@ class SettingsScreen(Screen):
             state = AppState()
             state.som_params = params
             self.status.text = (
-                f"✓ Configurado: {params['rows']}x{params['cols']}, "
+                f"OK: Configurado: {params['rows']}x{params['cols']}, "
                 f"α={params['learning_rate']}, iter={params['iterations']}"
             )
         except ValueError:
-            self.status.text = "✗ Valores inválidos. Revise los campos."
+            self.status.text = "ERROR: Valores invalidos. Revise los campos."
