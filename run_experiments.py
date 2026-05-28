@@ -33,8 +33,24 @@ def main():
 
     best = report.best_by_silhouette()
     fastest = report.fastest()
+    lowest_qe = min(report.results, key=lambda r: r.quantization_error)
+
     print(f"\nMejor Silhouette: {best.config.name} ({best.silhouette:.4f})")
+    print(f"Menor error de cuantización: {lowest_qe.config.name} ({lowest_qe.quantization_error:.4f})")
     print(f"Más rápido: {fastest.config.name} ({fastest.training_time:.2f}s)")
+
+    docs_dir = os.path.join(os.path.dirname(__file__), "docs")
+    os.makedirs(docs_dir, exist_ok=True)
+
+    txt_path = os.path.join(docs_dir, "experiment_results.txt")
+    csv_path = os.path.join(docs_dir, "experiment_results.csv")
+
+    report.save_txt(txt_path)
+    report.save_csv(csv_path)
+
+    print(f"\nResultados guardados en:")
+    print(f"- {txt_path}")
+    print(f"- {csv_path}")
 
 
 if __name__ == "__main__":
