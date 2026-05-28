@@ -53,6 +53,7 @@ class HomeScreen(Screen):
             ("Ver Mapa SOM", "visualization"),
             ("Explorar Documentos", "explore"),
             ("Metricas y Resultados", "metrics"),
+            ("Experimentos", "experiments"),
             ("Configuracion SOM", "settings"),
         ]
 

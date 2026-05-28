@@ -23,6 +23,7 @@ from screens.settings_screen import SettingsScreen
 from screens.splash_screen import SplashScreen
 from screens.training_screen import TrainingScreen
 from screens.visualization_screen import VisualizationScreen
+from screens.experiments_screen import ExperimentsScreen
 from utils.constants import APP_NAME, COLOR_BACKGROUND
 
 
@@ -42,6 +43,7 @@ class StoryMapApp(App):
             ("visualization", VisualizationScreen),
             ("explore", ExploreScreen),
             ("metrics", MetricsScreen),
+            ("experiments", ExperimentsScreen),
             ("settings", SettingsScreen),
         ]
 
