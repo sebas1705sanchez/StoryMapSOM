@@ -4,8 +4,10 @@ from io import BytesIO
 from typing import List, Optional, Tuple
 
 import numpy as np
+from kivy.graphics import Color, Ellipse, Line, Rectangle
+from kivy.uix.widget import Widget
 
-from utils.constants import CLUSTER_COLORS, COLOR_BACKGROUND, COLOR_TEXT
+from utils.constants import CLUSTER_COLORS, COLOR_BACKGROUND, COLOR_TEXT, COLOR_ACCENT
 
 
 class SOMVisualizer:
@@ -112,14 +114,121 @@ class SOMVisualizer:
         return buf.read()
 
 
-class SOMGridWidget:
+class SOMGridWidget(Widget):
     """
-    Widget Kivy nativo para mapa SOM interactivo (sin matplotlib).
-    Más ligero para Android; se usa en pantalla de exploración.
+    Widget Kivy nativo para mapa SOM interactivo.
+
+    Cada celda representa una neurona del SOM.
+    Al tocar una celda, se muestran los documentos asociados a esa BMU.
     """
 
+    def __init__(self, result=None, documents=None, on_cell_selected=None, **kwargs):
+        super().__init__(**kwargs)
+        self.result = result
+        self.documents = documents or []
+        self.on_cell_selected = on_cell_selected
+        self.selected_cell = None
+
+        self.bind(pos=self._draw_grid, size=self._draw_grid)
+
+    def set_data(self, result, documents):
+        """Actualiza el resultado SOM y los documentos."""
+        self.result = result
+        self.documents = documents or []
+        self.selected_cell = None
+        self._draw_grid()
+
     @staticmethod
-    def get_cluster_color(cluster_id: int) -> Tuple[float, float, float, float]:
+    def get_cluster_color(cluster_id: int):
         if cluster_id < 0:
             return (0.3, 0.3, 0.35, 1)
         return CLUSTER_COLORS[cluster_id % len(CLUSTER_COLORS)]
+
+    def _documents_in_cell(self, row: int, col: int):
+        """Retorna los documentos cuyo BMU coincide con la celda."""
+        return [
+            doc for doc in self.documents
+            if doc.bmu_position == (row, col)
+        ]
+
+    def _draw_grid(self, *args):
+        self.canvas.clear()
+
+        if not self.result or self.result.neuron_clusters is None:
+            return
+
+        rows, cols = self.result.som_grid
+
+        if rows <= 0 or cols <= 0:
+            return
+
+        cell_w = self.width / cols
+        cell_h = self.height / rows
+
+        with self.canvas:
+            # Fondo general del widget
+            Color(*COLOR_BACKGROUND)
+            Rectangle(pos=self.pos, size=self.size)
+
+            for row in range(rows):
+                for col in range(cols):
+                    # Invertimos la fila para que la fila 0 quede arriba visualmente
+                    x = self.x + col * cell_w
+                    y = self.y + (rows - 1 - row) * cell_h
+
+                    cluster_id = int(self.result.neuron_clusters[row, col])
+                    Color(*self.get_cluster_color(cluster_id))
+                    Rectangle(pos=(x, y), size=(cell_w, cell_h))
+
+                    # Borde de la celda
+                    Color(1, 1, 1, 0.18)
+                    Line(rectangle=(x, y, cell_w, cell_h), width=1)
+
+                    # Punto blanco si hay documentos en esa neurona
+                    docs_here = self._documents_in_cell(row, col)
+                    if docs_here:
+                        radius = min(cell_w, cell_h) * min(0.45, 0.18 + 0.04 * len(docs_here))
+                        Color(1, 1, 1, 0.9)
+                        Ellipse(
+                            pos=(
+                                x + (cell_w / 2) - (radius / 2),
+                                y + (cell_h / 2) - (radius / 2),
+                            ),
+                            size=(radius, radius),
+                        )
+
+                    # Resaltar celda seleccionada
+                    if self.selected_cell == (row, col):
+                        Color(*COLOR_ACCENT)
+                        Line(rectangle=(x + 1, y + 1, cell_w - 2, cell_h - 2), width=2)
+
+    def on_touch_down(self, touch):
+        if not self.collide_point(*touch.pos):
+            return super().on_touch_down(touch)
+
+        if not self.result or self.result.neuron_clusters is None:
+            return True
+
+        rows, cols = self.result.som_grid
+        cell_w = self.width / cols
+        cell_h = self.height / rows
+
+        col = int((touch.x - self.x) / cell_w)
+        visual_row = int((touch.y - self.y) / cell_h)
+
+        # Como dibujamos la fila 0 arriba, invertimos el cálculo
+        row = rows - 1 - visual_row
+
+        if not (0 <= row < rows and 0 <= col < cols):
+            return True
+
+        self.selected_cell = (row, col)
+        self._draw_grid()
+
+        cluster_id = int(self.result.neuron_clusters[row, col])
+        docs_here = self._documents_in_cell(row, col)
+
+        if self.on_cell_selected:
+            self.on_cell_selected(row, col, cluster_id, docs_here)
+
+        return True

@@ -13,7 +13,7 @@ from kivy.uix.scrollview import ScrollView
 from models.app_state import AppState
 from screens.widgets import HeaderLabel, StyledButton
 from utils.constants import COLOR_BACKGROUND, COLOR_TEXT
-from visualization.som_visualizer import SOMVisualizer
+from visualization.som_visualizer import SOMVisualizer, SOMGridWidget
 
 
 class VisualizationScreen(Screen):
@@ -32,8 +32,16 @@ class VisualizationScreen(Screen):
         root.add_widget(HeaderLabel(text="Visualización SOM", size_hint_y=None))
 
         self.msg_label = Label(
-            text="", font_size=dp(12), color=COLOR_TEXT,
-            size_hint_y=None, height=dp(24),
+            text="",
+            font_size=dp(12),
+            color=COLOR_TEXT,
+            size_hint_y=None,
+            height=dp(78),
+            halign="left",
+            valign="middle",
+        )
+        self.msg_label.bind(
+            size=lambda w, s: setattr(w, "text_size", (s[0], None))
         )
         root.add_widget(self.msg_label)
 
@@ -71,6 +79,28 @@ class VisualizationScreen(Screen):
         result = state.som_result
         viz = SOMVisualizer()
 
+        # Mapa SOM interactivo nativo en Kivy
+        self.img_container.add_widget(
+            Label(
+                text="Mapa SOM interactivo",
+                font_size=dp(13),
+                bold=True,
+                color=COLOR_TEXT,
+                size_hint_y=None,
+                height=dp(36),
+            )
+        )
+
+        interactive_grid = SOMGridWidget(
+            result=result,
+            documents=state.documents,
+            on_cell_selected=self._on_cell_selected,
+            size_hint=(1, None),
+            height=dp(280),
+        )
+
+        self.img_container.add_widget(interactive_grid)
+
         images_data = [
             ("Mapa de Clusters", viz.render_cluster_map(
                 result.som_grid[0], result.som_grid[1],
@@ -95,7 +125,40 @@ class VisualizationScreen(Screen):
             img = self._bytes_to_image(png_bytes)
             self.img_container.add_widget(img)
 
-        self.msg_label.text = f"OK: {len(images_data)} visualizaciones generadas"
+        self.msg_label.text = (
+            f"OK: {len(images_data)} visualizaciones generadas.\n"
+            "Toque una celda del mapa interactivo para ver sus documentos."
+        )
+
+    def _on_cell_selected(self, row, col, cluster_id, docs):
+        """Muestra información de la celda seleccionada en el mapa interactivo."""
+        state = AppState()
+
+        keywords = []
+        if state.som_result:
+            keywords = state.som_result.cluster_keywords.get(cluster_id, [])
+
+        topic_text = ", ".join(keywords) if keywords else "Sin palabras clave"
+
+        lines = [
+            f"Celda seleccionada: ({row}, {col}) | Cluster: {cluster_id}",
+            f"Palabras clave: {topic_text}",
+        ]
+
+        if docs:
+            titles = [doc.title for doc in docs]
+            visible_titles = titles[:4]
+
+            lines.append("Documentos en esta celda:")
+            for title in visible_titles:
+                lines.append(f"- {title}")
+
+            if len(titles) > 4:
+                lines.append(f"... y {len(titles) - 4} mas")
+        else:
+            lines.append("No hay documentos asignados a esta neurona.")
+
+        self.msg_label.text = "\n".join(lines)
 
     def _bytes_to_image(self, png_bytes: bytes) -> Image:
         core_img = CoreImage(BytesIO(png_bytes), ext="png")
